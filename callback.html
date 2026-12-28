@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Tesla 授權回呼</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif; margin: 24px; color: #111; background: #f6f6f6; }
+    main { max-width: 640px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 16px; }
+    h1 { font-size: 22px; margin: 0 0 8px; }
+    p { color: #444; line-height: 1.5; }
+    label { display: block; font-weight: 600; margin: 16px 0 6px; }
+    pre { white-space: pre-wrap; word-break: break-all; background: #f0f0f0; padding: 12px; border-radius: 10px; font-size: 16px; margin: 0; }
+    button { display: block; width: 100%; margin-top: 10px; padding: 14px; font-size: 18px; border: 0; border-radius: 12px; background: #111; color: #fff; }
+    button:active { opacity: 0.7; }
+    .note { font-size: 14px; color: #666; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Tesla 授權回呼</h1>
+    <p>把下面的授權碼複製起來，貼回 Tesla 設定流程。這個頁面不會把授權碼送到任何地方。</p>
+    <label for="code">code</label>
+    <pre id="code">（網址裡沒有 code）</pre>
+    <button type="button" id="copy-code">複製 code</button>
+    <label for="state">state</label>
+    <pre id="state">（網址裡沒有 state）</pre>
+    <button type="button" id="copy-state">複製 state</button>
+    <p class="note" id="status"></p>
+  </main>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var code = params.get("code") || "";
+      var state = params.get("state") || "";
+      document.getElementById("code").textContent = code || "（網址裡沒有 code）";
+      document.getElementById("state").textContent = state || "（網址裡沒有 state）";
+
+      function copyText(text, label) {
+        var status = document.getElementById("status");
+        if (!text) {
+          status.textContent = "沒有可複製的 " + label;
+          return;
+        }
+        function done() { status.textContent = "已複製 " + label; }
+        function fallback() {
+          var area = document.createElement("textarea");
+          area.value = text;
+          area.setAttribute("readonly", "");
+          area.style.position = "fixed";
+          area.style.left = "-9999px";
+          document.body.appendChild(area);
+          area.select();
+          area.setSelectionRange(0, text.length);
+          try { document.execCommand("copy"); done(); }
+          catch (e) { status.textContent = "請長按上方文字手動複製"; }
+          document.body.removeChild(area);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      document.getElementById("copy-code").addEventListener("click", function () { copyText(code, "code"); });
+      document.getElementById("copy-state").addEventListener("click", function () { copyText(state, "state"); });
+    })();
+  </script>
+</body>
+</html>
